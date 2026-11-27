@@ -4,7 +4,4 @@ channels:
   - bioconda
 dependencies:
   - python>3.11
-  - fastp=0.23.2
   - tb-profiler=7.0.1
-  - qualimap=2.2.2d
-  - libboost=1.85.0
