@@ -42,8 +42,3 @@ dependencies:
   - pyyaml
   - is6110=0.5.2
   - pip>=26.2.2
-  - pip:
-    - git+https://github.com/jodyphelan/TBProfiler.git
-    - git+https://github.com/jodyphelan/pathogen-profiler.git
-
-
