@@ -4,8 +4,8 @@ channels:
   - bioconda
 dependencies:
   - python=3.12.15
-  - fastp=0.23.2
-  - qualimap=2.2.2d
+  - fastp
+  - qualimap
   - git
   - trimmomatic
   - bwa
