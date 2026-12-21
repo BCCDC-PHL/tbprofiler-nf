@@ -54,7 +54,6 @@ process tbprofiler {
     tuple val(sample_id), path("${sample_id}_tbprofiler_resistance_mutations.csv"), emit: resistance_mutations_csv
     tuple val(sample_id), path("${sample_id}_tbprofiler_summary.csv"),              emit: summary_csv
     tuple val(sample_id), path("${sample_id}_tbprofiler*.{bam,bam.bai}"),           emit: alignment
-    tuple val(sample_id), path("${sample_id}_tbprofiler_targets.vcf"),              emit: targets_vcf
     tuple val(sample_id), path("${sample_id}_tbprofiler_whole_genome.vcf"),         emit: whole_genome_vcf
     tuple val(sample_id), path("${sample_id}_tbprofiler_provenance.yml"),           emit: provenance
     
@@ -76,9 +75,6 @@ process tbprofiler {
 
     mv bam/${sample_id}.bam ./${sample_id}_tbprofiler.bam
     mv bam/${sample_id}.bam.bai ./${sample_id}_tbprofiler.bam.bai
-
-    mv vcf/${sample_id}.targets.vcf.gz ./${sample_id}_tbprofiler_targets.vcf.gz
-    gunzip ./${sample_id}_tbprofiler_targets.vcf.gz
 
     mv vcf/${sample_id}.vcf.gz ./${sample_id}_tbprofiler_whole_genome.vcf.gz
     gunzip ./${sample_id}_tbprofiler_whole_genome.vcf.gz
