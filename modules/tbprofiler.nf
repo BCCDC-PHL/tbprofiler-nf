@@ -59,6 +59,9 @@ process tbprofiler {
     
     script:
     """
+    # set tmp work dir so as to not max out space in apptainer tmp dir
+    mkdir -p tmp
+    export TMPDIR="\$(pwd)/tmp"
 
     tb-profiler profile \
       --threads ${task.cpus} \
@@ -82,7 +85,7 @@ process tbprofiler {
     cp results/${sample_id}.results.csv ${sample_id}_tbprofiler_full_report.csv
     cp results/${sample_id}.results.json ${sample_id}_tbprofiler_full_report.json
 
-    split_tbprofiler_csv.py -p ${sample_id} -s ${sample_id} ${sample_id}_tbprofiler_full_report.csv
+    parse_tbprofiler_json.py --prefix ${sample_id} --sample-id ${sample_id} --json ${sample_id}_tbprofiler_full_report.json
     
 
     printf -- "- process_name: tbprofiler\\n"                  >> ${sample_id}_tbprofiler_provenance.yml
