@@ -54,12 +54,14 @@ process tbprofiler {
     tuple val(sample_id), path("${sample_id}_tbprofiler_resistance_mutations.csv"), emit: resistance_mutations_csv
     tuple val(sample_id), path("${sample_id}_tbprofiler_summary.csv"),              emit: summary_csv
     tuple val(sample_id), path("${sample_id}_tbprofiler*.{bam,bam.bai}"),           emit: alignment
-    tuple val(sample_id), path("${sample_id}_tbprofiler_targets.vcf"),              emit: targets_vcf
     tuple val(sample_id), path("${sample_id}_tbprofiler_whole_genome.vcf"),         emit: whole_genome_vcf
     tuple val(sample_id), path("${sample_id}_tbprofiler_provenance.yml"),           emit: provenance
     
     script:
     """
+    # set tmp work dir so as to not max out space in apptainer tmp dir
+    mkdir -p tmp
+    export TMPDIR="\$(pwd)/tmp"
 
     tb-profiler profile \
       --threads ${task.cpus} \
@@ -77,16 +79,13 @@ process tbprofiler {
     mv bam/${sample_id}.bam ./${sample_id}_tbprofiler.bam
     mv bam/${sample_id}.bam.bai ./${sample_id}_tbprofiler.bam.bai
 
-    mv vcf/${sample_id}.targets.vcf.gz ./${sample_id}_tbprofiler_targets.vcf.gz
-    gunzip ./${sample_id}_tbprofiler_targets.vcf.gz
-
     mv vcf/${sample_id}.vcf.gz ./${sample_id}_tbprofiler_whole_genome.vcf.gz
     gunzip ./${sample_id}_tbprofiler_whole_genome.vcf.gz
 
     cp results/${sample_id}.results.csv ${sample_id}_tbprofiler_full_report.csv
     cp results/${sample_id}.results.json ${sample_id}_tbprofiler_full_report.json
 
-    split_tbprofiler_csv.py -p ${sample_id} -s ${sample_id} ${sample_id}_tbprofiler_full_report.csv
+    parse_tbprofiler_json.py --prefix ${sample_id} --sample-id ${sample_id} --json ${sample_id}_tbprofiler_full_report.json
     
 
     printf -- "- process_name: tbprofiler\\n"                  >> ${sample_id}_tbprofiler_provenance.yml
